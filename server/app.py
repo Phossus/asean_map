@@ -8,12 +8,12 @@ import os
 import re
 import time
 from pathlib import Path
-from flask import Flask, Response, abort, jsonify, request
+from flask import Flask, Response, abort, jsonify, redirect, request
 from flask_cors import CORS
 
 import pymysql
-from flask import Flask, Response, abort, jsonify, request
 from pymysql.cursors import DictCursor
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 ROOT = Path(__file__).resolve().parent.parent
 env_file = ROOT / '.env'
@@ -25,14 +25,24 @@ if env_file.exists():
 
 PROGRAMME_LAUNCHED = int(os.getenv('PROGRAMME_LAUNCHED', 2026))
 
-app = Flask(__name__, static_folder=str(ROOT / 'site'), static_url_path='')
+SITE = ROOT / 'site'
+app = Flask(__name__, static_folder=str(SITE), static_url_path='')
+
+# Render (and most hosts) put a proxy in front of the app. This makes Flask see the real
+# scheme (https) and client IP instead of the proxy's.
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+# Extra allowed origins can be added without editing code:
+#   CORS_ORIGINS=https://www.example.com,https://example.org
+# Same-origin requests (the site calling its own /api) never need CORS.
 CORS(
     app,
     resources={
         r"/api/*": {
             "origins": [
                 "https://phossus.github.io",
-                "http://localhost:5000",  # optional, for local testing
+                "http://localhost:5000",  # for local testing
+                *[o.strip() for o in os.getenv('CORS_ORIGINS', '').split(',') if o.strip()],
             ]
         }
     },
@@ -188,9 +198,90 @@ def rating_filters():
     return where, args
 
 
+# ---------------------------------------------------------------------------
+# Rate limiting (optional: skipped automatically if flask-limiter isn't installed).
+# Set RATE_LIMIT=off to disable, or e.g. RATE_LIMIT="600 per minute" to change it.
+# Counters live in memory, so each gunicorn worker keeps its own count.
+# ---------------------------------------------------------------------------
+limiter = None
+_rate = os.getenv('RATE_LIMIT', '300 per minute')
+if _rate.lower() != 'off':
+    try:
+        from flask_limiter import Limiter
+        from flask_limiter.util import get_remote_address
+        limiter = Limiter(get_remote_address, app=app, default_limits=[_rate], storage_uri='memory://')
+    except ImportError:
+        app.logger.warning('flask-limiter not installed: rate limiting is off.')
+
+
+def rate_exempt(func):
+    return limiter.exempt(func) if limiter else func
+
+
+# ---------------------------------------------------------------------------
+# Clean URLs: /about instead of /about.html. Old .html links redirect (301).
+# ---------------------------------------------------------------------------
+HIDDEN_PAGES = {'index', 'motorcycle'}  # served at / and /motorcycles/<id> instead
+
+
+@app.before_request
+def guard_and_clean_paths():
+    path = request.path
+    # Never serve hidden files such as .env or .git
+    if any(part.startswith('.') for part in path.split('/') if part):
+        abort(404)
+    if path.endswith('.html'):
+        clean = '/' if path in ('/index.html', 'index.html') else path[:-5]
+        query_string = request.query_string.decode('utf-8', 'ignore')
+        return redirect(clean + ('?' + query_string if query_string else ''), code=301)
+
+
+# ---------------------------------------------------------------------------
+# Security headers on every response.
+# CSP starts in report-only mode so it can't break a page you haven't tested:
+# open the browser console, fix anything it reports, then set CSP_ENFORCE=true.
+# ---------------------------------------------------------------------------
+CSP = '; '.join([
+    "default-src 'self'",
+    "script-src 'self'",
+    "script-src-attr 'unsafe-inline'",   # inline onerror="..." handlers in the footer
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data:",
+    "connect-src 'self'",
+    "frame-ancestors 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+])
+CSP_HEADER = ('Content-Security-Policy'
+              if os.getenv('CSP_ENFORCE', 'false').lower() in ('true', '1', 'yes')
+              else 'Content-Security-Policy-Report-Only')
+
+
+@app.after_request
+def security_headers(response):
+    response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+    response.headers.setdefault('X-Frame-Options', 'SAMEORIGIN')
+    response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+    response.headers.setdefault('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+    if request.is_secure:
+        response.headers.setdefault('Strict-Transport-Security', 'max-age=31536000')
+    if response.mimetype == 'text/html':
+        response.headers.setdefault(CSP_HEADER, CSP)
+    return response
+
+
 @app.get('/')
 def home():
     return app.send_static_file('index.html')
+
+
+@app.get('/<name>')
+def page(name):
+    """/about -> site/about.html. Other single-segment files (favicon.ico, robots.txt) still work."""
+    if name not in HIDDEN_PAGES and re.fullmatch(r'[a-z0-9-]+', name) and (SITE / f'{name}.html').is_file():
+        return app.send_static_file(f'{name}.html')
+    return app.send_static_file(name)  # raises 404 if the file doesn't exist
 
 
 @app.get('/motorcycles/<int:moto_id>')
@@ -200,6 +291,7 @@ def motorcycle_page(moto_id):
 
 
 @app.get('/api/health')
+@rate_exempt
 def health():
     query('SELECT 1')
     return jsonify(status='ok')
@@ -360,6 +452,30 @@ def pillars():
 def db_error(err):
     app.logger.error('Database error: %s', err)
     return jsonify(error='database unavailable'), 503
+
+
+@app.errorhandler(404)
+def not_found(err):
+    app.logger.warning('404 for %s (site folder: %s)', request.path, SITE)
+    if request.path.startswith('/api/'):
+        return jsonify(error='not found'), 404
+    return Response(
+        '<!doctype html><meta charset="utf-8"><title>Page not found</title>'
+        '<body style="font-family:sans-serif;max-width:36rem;margin:4rem auto;padding:0 1rem">'
+        '<h1>Page not found</h1><p>That page does not exist.</p><p><a href="/">Back to the homepage</a></p></body>',
+        status=404, mimetype='text/html')
+
+
+@app.errorhandler(500)
+def server_error(err):
+    app.logger.error('Server error: %s', err)
+    return jsonify(error='internal server error'), 500
+
+
+# Startup check: shows in the terminal (and Render's logs) so a wrong folder layout is obvious.
+app.logger.warning('Serving site from: %s', SITE)
+if not (SITE / 'index.html').is_file():
+    app.logger.error('index.html NOT FOUND in %s. Put your site files in a folder called "site" next to "server".', SITE)
 
 
 if __name__ == '__main__':

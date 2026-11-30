@@ -12,38 +12,103 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;700&display=swap">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/motorcycle-catalogue.css">
+  <link rel="stylesheet" href="css/theme-black.css">
   <script type="module" src="js/main.js"></script>
   <script type="module" src="js/motorcycle-catalogue.js"></script>
 </head>
 <body data-motorcycle-page="directory">
   <a class="skip-link" href="#main">Skip to main content</a>
 
-  <div class="utility-bar"><div class="container utility-bar__inner">
-    <label for="lang">Language</label>
-    <select id="lang" class="form-control form-control--inline"><option>English</option><option>[LANGUAGE 2]</option></select>
-    <span class="utility-bar__group" role="group" aria-label="Text size">
-      <button class="utility-bar__btn" type="button" data-text-size="down" aria-label="Decrease text size">A−</button>
-      <button class="utility-bar__btn" type="button" data-text-size="reset" aria-label="Reset text size">A</button>
-      <button class="utility-bar__btn" type="button" data-text-size="up" aria-label="Increase text size">A+</button>
-    </span>
-    <button class="utility-bar__btn" type="button" data-contrast-toggle aria-pressed="false">High contrast</button>
-    <a href="index.html#contact">Contact</a>
-  </div></div>
 
   <header class="site-header"><div class="container site-header__inner">
-    <a class="brand" href="index.html#main" aria-label="ASEAN MAP home">
+    <a class="brand" href="/#main" aria-label="ASEAN MAP home">
       <img class="brand__logo brand__logo--image" src="assets/images/logo.jpg" alt="" width="900" height="380" fetchpriority="high" decoding="async">
     </a>
     <button class="btn btn--outline menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
-    <nav class="site-nav" id="site-nav" aria-label="Main">
-      <a class="site-nav__link" href="index.html#main">Home</a>
-      <a class="site-nav__link" href="/about.html">About</a>
-      <a class="site-nav__link" href="index.html#ratings">Latest ratings</a>
-      <a class="site-nav__link" aria-current="page" href="/motorcycle-directory.html">Motorcycle directory</a>
-      <a class="site-nav__link" href="/assessment.html">Assessments</a>
-      <a class="site-nav__link" href="/news.html">News &amp; Media</a>
-      <a class="site-nav__link" href="/contact.html">Contact</a>
-    </nav>
+
+<nav class="site-nav" id="site-nav" aria-label="Main">
+
+  <a class="site-nav__link" href="/">Home</a>
+
+  <!-- About -->
+  <div class="site-nav__item">
+    <a class="site-nav__link site-nav__trigger" href="/about">
+      About Us<span class="site-nav__chevron">⌄</span>
+    </a>
+    <div class="site-nav__dropdown">
+      <a href="/about">Background</a>
+      <a href="/about#matters-title">Why ASEAN MAP Matters</a>
+      <a href="/about#countries-title">Participating Countries</a>
+      <a href="/about#roadmap-title">Programme Roadmap</a>
+    </div>
+  </div>
+
+  <!-- Latest Rating: NO DROPDOWN -->
+  <a class="site-nav__link" href="/#ratings">
+    Latest rating
+  </a>
+
+  <!-- Motorcycles -->
+  <div class="site-nav__item">
+    <a class="site-nav__link site-nav__trigger"
+       href="/motorcycle-directory">
+      Motorcycles <span class="site-nav__chevron">⌄</span>
+    </a>
+    <div class="site-nav__dropdown">
+      <a href="/motorcycle-directory">All Motorcycles</a>
+      <a href="/motorcycle-directory?stars=5&amp;sort=stars_desc">5-Star Rated Motorcycles</a>
+      <a href="/motorcycle-directory#directory-filter-form">Browse by Make &amp; Model</a>
+      <a href="/motorcycle-directory#directory-cc">Engine Size</a>
+    </div>
+  </div>
+
+  <!-- Assessments -->
+  <div class="site-nav__item">
+    <a class="site-nav__link site-nav__trigger"
+       href="/assessment">
+      Assessments <span class="site-nav__chevron">⌄</span>
+    </a>
+    <div class="site-nav__dropdown">
+      <a href="/assessment">
+        Why Motorcycles Are Assessed Differently
+      </a>
+      <a href="/assessment#pillars-title">
+        The Four Pillars
+      </a>
+      <a href="/assessment#stars-title">
+        Understanding Star Ratings
+      </a>
+      <a href="/assessment#sources-title">
+        Assessment References
+      </a>
+    </div>
+  </div>
+
+  <!-- News -->
+  <div class="site-nav__item">
+    <a class="site-nav__link site-nav__trigger" href="/news">
+      News &amp; Media <span class="site-nav__chevron">⌄</span>
+    </a>
+    <div class="site-nav__dropdown">
+      <a href="/news">Latest News</a>
+      <a href="/news#all-news-title">Press Releases</a>
+      <a href="/news#subscribe-title">Subscribe for Updates</a>
+    </div>
+  </div>
+
+  <!-- Contact -->
+  <div class="site-nav__item">
+    <a class="site-nav__link site-nav__trigger" href="/contact">
+      Contact <span class="site-nav__chevron">⌄</span>
+    </a>
+    <div class="site-nav__dropdown">
+      <a href="/contact">Contact Us</a>
+      <a href="/contact#who-title">Who to Contact</a>
+      <a href="/contact#find-title">Find MIROS</a>
+    </div>
+  </div>
+
+</nav>
   </div></header>
 
   <main id="main" class="directory-page">
@@ -51,7 +116,7 @@
       <div class="container">
         <h1 class="section__title" id="directory-title">Motorcycle directory</h1>
         <p class="section__lead">Search and filter all motorcycles assessed under the ASEAN Motorcycle Assessment Programme.</p>
-        <a class="directory-back-link" href="index.html#motorcycles">← Back to homepage</a>
+        <a class="directory-back-link" href="/#motorcycles">← Back to homepage</a>
       </div>
     </section>
 
@@ -88,6 +153,17 @@
                 <option value="1001-">Over 1000 cc</option>
               </select>
             </div>
+            <div>
+              <label class="form-label" for="directory-stars">Star rating</label>
+              <select class="form-control" id="directory-stars" name="stars">
+                <option value="">Any rating</option>
+                <option value="5">★★★★★ 5 stars</option>
+                <option value="4">★★★★☆ 4 stars</option>
+                <option value="3">★★★☆☆ 3 stars</option>
+                <option value="2">★★☆☆☆ 2 stars</option>
+                <option value="1">★☆☆☆☆ 1 star</option>
+              </select>
+            </div>
             <div class="directory-filter-form__submit">
               <button class="btn btn--accent btn--block" type="submit">Apply filters</button>
             </div>
@@ -118,12 +194,18 @@
     </section>
   </main>
 
+  <section class="subscribe" aria-labelledby="subscribe-title"><div class="container subscribe__inner">
+    <div><h2 class="subscribe__title" id="subscribe-title">Subscribe for our latest news</h2><p>Get news about new motorcycle ratings and ASEAN MAP announcements by email.</p></div>
+    <form action="#" method="post"><label class="form-label" for="email">Email address</label>
+      <div class="subscribe__row"><input class="form-control" id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required><button class="btn" type="submit">Subscribe</button></div></form>
+  </div></section>
+
   <footer class="site-footer" id="contact"><div class="container">
     <div class="footer-grid">
       <div><div class="brand"><span class="brand__name">ASEAN MAP</span></div><p><b>Malaysian Institute of Road Safety Research (MIROS)</b><br>Lot 125-135, Jalan TKS 1, Taman Kajang Sentral<br>43000 Kajang, Selangor, Malaysia</p></div>
-      <div><h2 class="footer-grid__title">Explore</h2><ul><li><a href="/about.html">About us</a></li><li><a href="#ratings">Latest rating</a></li><li><a href="/motorcycle-directory.html">Motorcycle directory</a></li><li><a href="/assessment.html">Assessments</a></li></ul></div>
-      <div><h2 class="footer-grid__title">Press &amp; media</h2><ul><li><a href="/news.html">Press releases</a></li><li><a href="#news">Media gallery</a></li><li><a href="#news">Publications</a></li></ul></div>
-      <div><h2 class="footer-grid__title">Get in touch</h2><ul><li><a href="mailto:inquiry@miros.gov.my">inquiry@miros.gov.my</a></li><li>+603 8924 9200</li><li><a href="/contact.html">Contact page</a></li></ul></div>
+      <div><h2 class="footer-grid__title">Explore</h2><ul><li><a href="/about">About us</a></li><li><a href="#ratings">Latest rating</a></li><li><a href="/motorcycle-directory">Motorcycle directory</a></li><li><a href="/assessment">Assessments</a></li></ul></div>
+      <div><h2 class="footer-grid__title">Press &amp; media</h2><ul><li><a href="/news">Press releases</a></li><li><a href="#news">Media gallery</a></li><li><a href="#news">Publications</a></li></ul></div>
+      <div><h2 class="footer-grid__title">Get in touch</h2><ul><li><a href="mailto:inquiry@miros.gov.my">inquiry@miros.gov.my</a></li><li>+603 8924 9200</li><li><a href="/contact">Contact page</a></li></ul></div>
     </div>
         <div class="footer-sponsors">
       <h2 class="footer-sponsors__title">Our sponsors</h2>

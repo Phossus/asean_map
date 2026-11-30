@@ -133,13 +133,14 @@ function getDirectoryFilters(form) {
     country: String(data.get('country') || '').trim(),
     make: String(data.get('make') || '').trim(),
     model: String(data.get('model') || '').trim(),
-    cc: String(data.get('cc') || '').trim()
+    cc: String(data.get('cc') || '').trim(),
+    stars: String(data.get('stars') || '').trim()
   };
 }
 
 function writeFiltersToUrl(filters, page = 1, sort = 'created_desc') {
   const url = new URL(window.location.href);
-  for (const key of ['country', 'make', 'model', 'cc']) {
+  for (const key of ['country', 'make', 'model', 'cc', 'stars']) {
     if (filters[key]) url.searchParams.set(key, filters[key]);
     else url.searchParams.delete(key);
   }
@@ -154,8 +155,39 @@ function readFiltersFromUrl() {
     country: url.searchParams.get('country') || '',
     make: url.searchParams.get('make') || '',
     model: url.searchParams.get('model') || '',
-    cc: url.searchParams.get('cc') || ''
+    cc: url.searchParams.get('cc') || '',
+    stars: url.searchParams.get('stars') || ''
   };
+}
+
+/* Star filter: the API has no star-rating parameter, so when a rating is chosen
+   we fetch every match for the other filters, keep only those with exactly that rating,
+   and paginate here in the browser. Results are cached per filter set so Next /
+   Previous don't refetch. */
+function starValue(item) {
+  if (item.stars === null || item.stars === undefined || item.stars === '') return null;
+  const value = Math.round(Number(item.stars));
+  return Number.isNaN(value) ? null : value;
+}
+
+async function fetchAllMatching(baseParams, exactStars) {
+  const size = 50;
+  const seen = new Set();
+  const all = [];
+  for (let page = 1; page <= 40; page += 1) {
+    const result = normaliseList(await getJson(apiUrl({ ...baseParams, page, page_size: size })));
+    if (!result.items.length) break;
+    let added = 0;
+    for (const item of result.items) {
+      const key = item.id ?? `${item.brand}|${item.model}|${item.model_year}`;
+      if (!seen.has(key)) { seen.add(key); all.push(item); added += 1; }
+    }
+    if (!added || all.length >= result.total) break;
+  }
+  return all.filter((item) => {
+    const value = starValue(item);
+    return value === exactStars;
+  });
 }
 
 async function initHomepage() {
@@ -176,7 +208,7 @@ async function initHomepage() {
       for (const [key, value] of Object.entries(values)) {
         if (value) params.set(key, value);
       }
-      window.location.href = `/motorcycle-directory.html${params.size ? `?${params}` : ''}`;
+      window.location.href = `/motorcycle-directory${params.size ? `?${params}` : ''}`;
     });
   }
 
@@ -251,6 +283,7 @@ async function initDirectory() {
   const make = $('#directory-make');
   const model = $('#directory-model');
   const cc = $('#directory-cc');
+  const stars = $('#directory-stars');
   const sort = $('#directory-sort');
   const status = $('#directory-results-status');
   const pagination = $('#directory-pagination');
@@ -269,6 +302,8 @@ async function initDirectory() {
   }
   model.value = initialFilters.model;
   cc.value = initialFilters.cc;
+  if (stars) stars.value = initialFilters.stars;
+  let starCache = { key: '', items: [] };
 
   const currentUrl = new URL(window.location.href);
   let currentPage = Math.max(1, Number(currentUrl.searchParams.get('page') || 1));
@@ -291,8 +326,19 @@ async function initDirectory() {
     writeFiltersToUrl(filters, currentPage, sort.value);
 
     try {
-      const payload = await getJson(apiUrl(params));
-      const result = normaliseList(payload);
+      let result;
+      const minStars = Number(filters.stars) || 0;
+      if (minStars) {
+        const { page: _page, page_size: _size, ...baseParams } = params;
+        const key = JSON.stringify([baseParams, minStars]);
+        if (starCache.key !== key) starCache = { key, items: await fetchAllMatching(baseParams, minStars) };
+        result = {
+          items: starCache.items.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
+          total: starCache.items.length
+        };
+      } else {
+        result = normaliseList(await getJson(apiUrl(params)));
+      }
       const totalPages = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
       if (currentPage > totalPages) {
         currentPage = totalPages;
@@ -303,7 +349,8 @@ async function initDirectory() {
         || '<p class="catalogue-message">No motorcycles match these filters. Try changing or clearing your filters.</p>';
       const start = result.total ? ((currentPage - 1) * PAGE_SIZE) + 1 : 0;
       const end = Math.min(currentPage * PAGE_SIZE, result.total);
-      status.textContent = `Showing ${start}–${end} of ${result.total} motorcycles`;
+      const starNote = minStars ? ` rated ${minStars} ${minStars === 1 ? 'star' : 'stars'}` : '';
+      status.textContent = `Showing ${start}–${end} of ${result.total} motorcycles${starNote}`;
       pagination.hidden = totalPages <= 1;
       previous.disabled = currentPage <= 1;
       next.disabled = currentPage >= totalPages;

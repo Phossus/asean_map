@@ -1,4 +1,6 @@
-Flask
-Flask-Cors
-PyMySQL
-gunicorn
+flask>=3.0
+flask-cors>=4.0
+flask-limiter>=3.5
+pymysql>=1.1
+cryptography>=42      # needed by PyMySQL for modern MariaDB/MySQL password auth and TLS
+gunicorn>=22.0
