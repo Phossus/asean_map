@@ -1,0 +1,156 @@
+/* ==========================================================================
+   ASEAN MAP: black theme (black dominant, plus the logo's blue, red and yellow),
+   bigger text and bigger cards.
+   Load this file LAST on every page (after all other stylesheets).
+   ========================================================================== */
+
+/* ---- 1. Bigger text everywhere (everything sized in rem grows with it) ---- */
+html { font-size: 112.5%; }
+
+/* ---- 2. Colours (off in high-contrast mode, which keeps its own colours) ---- */
+:root:not([data-theme='high-contrast']) {
+  --color-primary: #0a0b0d;
+  --color-primary-strong: #000000;
+  --color-accent: #fac310;
+  --color-red: #e01f26;
+  --color-black: #0a0b0d;
+  --color-blue: #15489f;
+  --color-link: #15489f;
+  --color-text: #0a0b0d;
+  --color-text-muted: #4b505a;
+  --color-bg: #f4f4f1;
+  --color-surface: #ffffff;
+  --color-border: #dcdbd6;
+  --color-tint: #efeee9;
+  --color-on-dark: #e6e6e1;
+  --color-star: #b98100;
+  --color-outline: #0a0b0d;
+}
+
+/* Everything below is switched off in high-contrast mode */
+/* Colours and components (off in high-contrast mode) */
+
+/* Top bar and header */
+html:not([data-theme='high-contrast']) .utility-bar { background: #000; }
+html:not([data-theme='high-contrast']) .site-header { border-bottom: 5px solid; border-image: linear-gradient(90deg, #15489f 0 30%, #e01f26 30% 55%, #fac310 55% 80%, #0a0b0d 80% 100%) 1; }
+html:not([data-theme='high-contrast']) .site-nav__link { padding: 0.75rem 0.85rem; }
+html:not([data-theme='high-contrast']) .site-nav__link[aria-current='page'] { box-shadow: inset 0 -4px 0 var(--color-accent); }
+
+/* Hero */
+html:not([data-theme='high-contrast']) .hero { background: #0a0b0d; }
+html:not([data-theme='high-contrast']) .hero__title::after { content: ''; display: block; width: 4.5rem; height: 0.4rem; margin-top: 1rem; background: var(--color-accent); border-radius: 2px; }
+html:not([data-theme='high-contrast']) .search-form { border-top: 0.4rem solid var(--color-accent); }
+html:not([data-theme='high-contrast']) .chip { border-color: rgba(255, 255, 255, 0.5); }
+html:not([data-theme='high-contrast']) .chip:hover { background: var(--color-accent); border-color: var(--color-accent); color: #000; }
+
+/* Stats */
+html:not([data-theme='high-contrast']) .stat { border-top: 0.3rem solid var(--color-blue); }
+html:not([data-theme='high-contrast']) .stat:nth-child(1) { border-top-color: var(--color-blue); }
+html:not([data-theme='high-contrast']) .stat:nth-child(2) { border-top-color: var(--color-red); }
+html:not([data-theme='high-contrast']) .stat:nth-child(3) { border-top-color: #0a0b0d; }
+html:not([data-theme='high-contrast']) .stat:nth-child(4) { border-top-color: var(--color-accent); }
+
+/* Section titles get a yellow bar */
+html:not([data-theme='high-contrast']) .section__title::after,
+html:not([data-theme='high-contrast']) .detail h2.detail__heading::after { content: ''; display: block; width: 3rem; height: 0.3rem; margin-top: 0.5rem; background: var(--color-accent); border-radius: 2px; }
+
+/* Buttons */
+html:not([data-theme='high-contrast']) .btn { background: #0a0b0d; border-color: #0a0b0d; color: #fff; }
+html:not([data-theme='high-contrast']) .btn:hover { background: var(--color-accent); border-color: var(--color-accent); color: #000; }
+html:not([data-theme='high-contrast']) .btn--accent { background: var(--color-accent); border-color: var(--color-accent); color: #000; }
+html:not([data-theme='high-contrast']) .btn--accent:hover { background: var(--color-accent); color: #000; filter: brightness(1.08); }
+html:not([data-theme='high-contrast']) .btn--outline { background: transparent; color: #0a0b0d; }
+html:not([data-theme='high-contrast']) .btn--outline:hover { background: #0a0b0d; color: #fff; }
+html:not([data-theme='high-contrast']) .subscribe .btn:hover { background: #fff; border-color: #000; color: #000; }
+
+/* Tags and badges */
+html:not([data-theme='high-contrast']) .rating-card__badge,
+html:not([data-theme='high-contrast']) .tag { background: var(--color-red); color: #fff; }
+
+/* Panels and footer */
+html:not([data-theme='high-contrast']) .panel--dark { background: #0a0b0d; }
+html:not([data-theme='high-contrast']) .site-footer { background: #0a0b0d; }
+html:not([data-theme='high-contrast']) .site-footer .footer-grid__title { color: var(--color-accent); }
+html:not([data-theme='high-contrast']) .footer-bottom,
+html:not([data-theme='high-contrast']) .footer-sponsors,
+html:not([data-theme='high-contrast']) .site-footer .footer-bottom { border-top-color: rgba(255, 255, 255, 0.18); }
+html:not([data-theme='high-contrast']) .footer-sponsors__title { color: var(--color-accent); }
+
+/* Card hover */
+html:not([data-theme='high-contrast']) .rating-card:hover,
+html:not([data-theme='high-contrast']) .news-card:hover,
+html:not([data-theme='high-contrast']) .country:hover,
+html:not([data-theme='high-contrast']) .mini-card:hover { border-color: var(--color-blue); }
+/* ---- 3. Page banners (About, Assessments, News, Contact) ---- */
+html:not([data-theme='high-contrast']) body .page-banner {
+  background: linear-gradient(100deg, rgba(10, 11, 13, 0.94) 0%, rgba(10, 11, 13, 0.72) 100%), url('../assets/images/hero/hero-2.jpg') center / cover no-repeat;
+}
+html:not([data-theme='high-contrast']) .fact,
+html:not([data-theme='high-contrast']) .pillar-block { border-left-color: var(--color-accent); }
+html:not([data-theme='high-contrast']) .glance,
+html:not([data-theme='high-contrast']) .contact-card { border-top-color: var(--color-blue); }
+html:not([data-theme='high-contrast']) .phase { border-top-color: var(--color-blue); }
+html:not([data-theme='high-contrast']) .phase--later { border-top-color: var(--color-accent); }
+html:not([data-theme='high-contrast']) .stat-stack .big-stat:nth-child(2) { background: var(--color-blue); }
+html:not([data-theme='high-contrast']) .big-stat__value { color: var(--color-accent); }
+html:not([data-theme='high-contrast']) .about-list li::before { background: var(--color-accent); }
+html:not([data-theme='high-contrast']) .roadmap__item::before { border-color: var(--color-blue); }
+html:not([data-theme='high-contrast']) .roadmap__item--next::before { border-color: var(--color-accent); }
+html:not([data-theme='high-contrast']) .news-tag { background: var(--color-tint); color: var(--color-blue); }
+html:not([data-theme='high-contrast']) .news-filter__btn[aria-pressed='true'] { background: #0a0b0d; border-color: #0a0b0d; color: #fff; }
+
+/* ---- 4. Latest-motorcycle slider ---- */
+html:not([data-theme='high-contrast']) .motorcycle-showcase .rating-card {
+  background: linear-gradient(135deg, #0a0b0d 0%, #1c1f25 100%);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+}
+html:not([data-theme='high-contrast']) .motorcycle-showcase .rating-card__media { background: radial-gradient(circle at 50% 55%, #ffffff 0, #ecebe6 72%); }
+html:not([data-theme='high-contrast']) .motorcycle-showcase .rating-card__badge { background: var(--color-red); }
+html:not([data-theme='high-contrast']) .motorcycle-showcase .carousel-arrow { background: #0a0b0d; border-color: #0a0b0d; color: #fff; }
+html:not([data-theme='high-contrast']) .motorcycle-showcase .carousel-arrow:hover:not(:disabled),
+html:not([data-theme='high-contrast']) .motorcycle-showcase .carousel-arrow:focus-visible { background: var(--color-accent); border-color: var(--color-accent); color: #000; }
+
+/* ---- 5. Motorcycle cards (home preview and directory): colours ---- */
+html:not([data-theme='high-contrast']) .motorcycle-card { border-color: var(--color-border); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06); }
+html:not([data-theme='high-contrast']) .motorcycle-card:hover { border-color: var(--color-blue); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.16); }
+html:not([data-theme='high-contrast']) .motorcycle-card__visual { background: linear-gradient(145deg, #efeee9, #fafaf8); }
+html:not([data-theme='high-contrast']) .motorcycle-card__title { color: #0a0b0d; }
+html:not([data-theme='high-contrast']) .motorcycle-card__brand,
+html:not([data-theme='high-contrast']) .motorcycle-card__date,
+html:not([data-theme='high-contrast']) .motorcycle-card__meta { color: var(--color-text-muted); }
+html:not([data-theme='high-contrast']) .motorcycle-card__stars { color: var(--color-star); }
+html:not([data-theme='high-contrast']) .motorcycle-card__score { color: #0a0b0d; }
+html:not([data-theme='high-contrast']) .carousel-arrow { color: #0a0b0d; }
+html:not([data-theme='high-contrast']) .carousel-arrow:hover:not(:disabled),
+html:not([data-theme='high-contrast']) .carousel-arrow:focus-visible { background: var(--color-tint); border-color: #0a0b0d; }
+html:not([data-theme='high-contrast']) .directory-hero { background: var(--color-tint); }
+html:not([data-theme='high-contrast']) .directory-back-link { color: var(--color-blue); }
+html:not([data-theme='high-contrast']) .directory-filter-panel__heading h2 { color: #0a0b0d; }
+html:not([data-theme='high-contrast']) .directory-filter-panel { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07); }
+
+/* ---- 6. Bigger cards (sizes; not colours, so these also apply in high-contrast) ---- */
+.motorcycle-card-grid { gap: 24px; }
+.motorcycle-card__visual { min-height: 200px; padding: 22px; }
+.motorcycle-card__body { padding: 22px; }
+.motorcycle-card__brand { font-size: 0.85rem; }
+.motorcycle-card__title { font-size: 1.3rem; }
+.motorcycle-card__meta { font-size: 1rem; gap: 6px 14px; }
+.motorcycle-card__stars { font-size: 1.35rem; }
+.motorcycle-card__score { font-size: 1rem; }
+.motorcycle-card__date { font-size: 0.9rem; }
+.rating-card__media { height: 13rem; }
+.rating-card__body { padding: 1.5rem 1.625rem 1.75rem; }
+.rating-card__title { font-size: 1.5rem; }
+.rating-card__stars { font-size: 1.7rem; }
+.news-card { padding: 2rem; gap: 0.875rem; }
+.news-card__title { font-size: 1.5rem; }
+.fact, .area, .phase, .roadmap__item, .contact-card { padding: 1.75rem; }
+.pillar { padding: 1.75rem; }
+.stat { padding: 1.5rem var(--space-4); }
+
+@media (max-width: 680px) {
+  .motorcycle-card__visual { min-height: 150px; padding: 14px; }
+  .motorcycle-card__body { padding: 16px; }
+  .motorcycle-card__title { font-size: 1.15rem; }
+  .rating-card__media { height: 10.5rem; }
+}

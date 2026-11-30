@@ -208,7 +208,7 @@ async function initHomepage() {
       for (const [key, value] of Object.entries(values)) {
         if (value) params.set(key, value);
       }
-      window.location.href = `/motorcycle-directory${params.size ? `?${params}` : ''}`;
+      window.location.href = `/motorcycle-directory.html${params.size ? `?${params}` : ''}`;
     });
   }
 
